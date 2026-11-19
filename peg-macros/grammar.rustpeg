@@ -159,7 +159,6 @@ rule primary() -> SpannedExpr
   / sp:sp() p:BRACKET_GROUP() { Expr::Pattern(p).at(sp) }
   / "(" sp:sp() "@" ")" { Expr::Marker(true).at(sp) }
   / sp:sp() "@" { Expr::Marker(false).at(sp) }
-  / sp:sp() "##" method:IDENT() args:PAREN_GROUP() { Expr::Method(method, args.stream()).at(sp) }
   / sp:sp() "#" code:BRACE_GROUP() { Expr::Custom(code).at(sp) }
   / "(" expression:expression() ")" { expression }
 

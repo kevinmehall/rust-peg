@@ -5978,38 +5978,27 @@ pub mod peg {
                                                                                                         match ::peg::ParseLiteral::parse_string_literal(
                                                                                                             __input,
                                                                                                             __pos,
-                                                                                                            "##",
+                                                                                                            "#",
                                                                                                         ) {
                                                                                                             ::peg::RuleResult::Matched(__pos, __val) => {
-                                                                                                                let __seq_res = __parse_IDENT(
+                                                                                                                let __seq_res = __parse_BRACE_GROUP(
                                                                                                                     __input,
                                                                                                                     __state,
                                                                                                                     __err_state,
                                                                                                                     __pos,
                                                                                                                 );
                                                                                                                 match __seq_res {
-                                                                                                                    ::peg::RuleResult::Matched(__pos, method) => {
-                                                                                                                        let __seq_res = __parse_PAREN_GROUP(
-                                                                                                                            __input,
-                                                                                                                            __state,
-                                                                                                                            __err_state,
+                                                                                                                    ::peg::RuleResult::Matched(__pos, code) => {
+                                                                                                                        ::peg::RuleResult::Matched(
                                                                                                                             __pos,
-                                                                                                                        );
-                                                                                                                        match __seq_res {
-                                                                                                                            ::peg::RuleResult::Matched(__pos, args) => {
-                                                                                                                                ::peg::RuleResult::Matched(
-                                                                                                                                    __pos,
-                                                                                                                                    (|| { Expr::Method(method, args.stream()).at(sp) })(),
-                                                                                                                                )
-                                                                                                                            }
-                                                                                                                            ::peg::RuleResult::Failed => ::peg::RuleResult::Failed,
-                                                                                                                        }
+                                                                                                                            (|| { Expr::Custom(code).at(sp) })(),
+                                                                                                                        )
                                                                                                                     }
                                                                                                                     ::peg::RuleResult::Failed => ::peg::RuleResult::Failed,
                                                                                                                 }
                                                                                                             }
                                                                                                             ::peg::RuleResult::Failed => {
-                                                                                                                __err_state.mark_failure(__pos, "\"##\"");
+                                                                                                                __err_state.mark_failure(__pos, "\"#\"");
                                                                                                                 ::peg::RuleResult::Failed
                                                                                                             }
                                                                                                         }
@@ -6022,87 +6011,40 @@ pub mod peg {
                                                                                                     ::peg::RuleResult::Matched(__pos, __value)
                                                                                                 }
                                                                                                 ::peg::RuleResult::Failed => {
-                                                                                                    let __choice_res = {
-                                                                                                        let __seq_res = __parse_sp(
-                                                                                                            __input,
-                                                                                                            __state,
-                                                                                                            __err_state,
-                                                                                                            __pos,
-                                                                                                        );
-                                                                                                        match __seq_res {
-                                                                                                            ::peg::RuleResult::Matched(__pos, sp) => {
-                                                                                                                match ::peg::ParseLiteral::parse_string_literal(
-                                                                                                                    __input,
-                                                                                                                    __pos,
-                                                                                                                    "#",
-                                                                                                                ) {
-                                                                                                                    ::peg::RuleResult::Matched(__pos, __val) => {
-                                                                                                                        let __seq_res = __parse_BRACE_GROUP(
-                                                                                                                            __input,
-                                                                                                                            __state,
-                                                                                                                            __err_state,
-                                                                                                                            __pos,
-                                                                                                                        );
-                                                                                                                        match __seq_res {
-                                                                                                                            ::peg::RuleResult::Matched(__pos, code) => {
-                                                                                                                                ::peg::RuleResult::Matched(
-                                                                                                                                    __pos,
-                                                                                                                                    (|| { Expr::Custom(code).at(sp) })(),
-                                                                                                                                )
-                                                                                                                            }
-                                                                                                                            ::peg::RuleResult::Failed => ::peg::RuleResult::Failed,
+                                                                                                    match ::peg::ParseLiteral::parse_string_literal(
+                                                                                                        __input,
+                                                                                                        __pos,
+                                                                                                        "(",
+                                                                                                    ) {
+                                                                                                        ::peg::RuleResult::Matched(__pos, __val) => {
+                                                                                                            let __seq_res = __parse_expression(
+                                                                                                                __input,
+                                                                                                                __state,
+                                                                                                                __err_state,
+                                                                                                                __pos,
+                                                                                                            );
+                                                                                                            match __seq_res {
+                                                                                                                ::peg::RuleResult::Matched(__pos, expression) => {
+                                                                                                                    match ::peg::ParseLiteral::parse_string_literal(
+                                                                                                                        __input,
+                                                                                                                        __pos,
+                                                                                                                        ")",
+                                                                                                                    ) {
+                                                                                                                        ::peg::RuleResult::Matched(__pos, __val) => {
+                                                                                                                            ::peg::RuleResult::Matched(__pos, (|| { expression })())
+                                                                                                                        }
+                                                                                                                        ::peg::RuleResult::Failed => {
+                                                                                                                            __err_state.mark_failure(__pos, "\")\"");
+                                                                                                                            ::peg::RuleResult::Failed
                                                                                                                         }
                                                                                                                     }
-                                                                                                                    ::peg::RuleResult::Failed => {
-                                                                                                                        __err_state.mark_failure(__pos, "\"#\"");
-                                                                                                                        ::peg::RuleResult::Failed
-                                                                                                                    }
                                                                                                                 }
+                                                                                                                ::peg::RuleResult::Failed => ::peg::RuleResult::Failed,
                                                                                                             }
-                                                                                                            ::peg::RuleResult::Failed => ::peg::RuleResult::Failed,
-                                                                                                        }
-                                                                                                    };
-                                                                                                    match __choice_res {
-                                                                                                        ::peg::RuleResult::Matched(__pos, __value) => {
-                                                                                                            ::peg::RuleResult::Matched(__pos, __value)
                                                                                                         }
                                                                                                         ::peg::RuleResult::Failed => {
-                                                                                                            match ::peg::ParseLiteral::parse_string_literal(
-                                                                                                                __input,
-                                                                                                                __pos,
-                                                                                                                "(",
-                                                                                                            ) {
-                                                                                                                ::peg::RuleResult::Matched(__pos, __val) => {
-                                                                                                                    let __seq_res = __parse_expression(
-                                                                                                                        __input,
-                                                                                                                        __state,
-                                                                                                                        __err_state,
-                                                                                                                        __pos,
-                                                                                                                    );
-                                                                                                                    match __seq_res {
-                                                                                                                        ::peg::RuleResult::Matched(__pos, expression) => {
-                                                                                                                            match ::peg::ParseLiteral::parse_string_literal(
-                                                                                                                                __input,
-                                                                                                                                __pos,
-                                                                                                                                ")",
-                                                                                                                            ) {
-                                                                                                                                ::peg::RuleResult::Matched(__pos, __val) => {
-                                                                                                                                    ::peg::RuleResult::Matched(__pos, (|| { expression })())
-                                                                                                                                }
-                                                                                                                                ::peg::RuleResult::Failed => {
-                                                                                                                                    __err_state.mark_failure(__pos, "\")\"");
-                                                                                                                                    ::peg::RuleResult::Failed
-                                                                                                                                }
-                                                                                                                            }
-                                                                                                                        }
-                                                                                                                        ::peg::RuleResult::Failed => ::peg::RuleResult::Failed,
-                                                                                                                    }
-                                                                                                                }
-                                                                                                                ::peg::RuleResult::Failed => {
-                                                                                                                    __err_state.mark_failure(__pos, "\"(\"");
-                                                                                                                    ::peg::RuleResult::Failed
-                                                                                                                }
-                                                                                                            }
+                                                                                                            __err_state.mark_failure(__pos, "\"(\"");
+                                                                                                            ::peg::RuleResult::Failed
                                                                                                         }
                                                                                                     }
                                                                                                 }

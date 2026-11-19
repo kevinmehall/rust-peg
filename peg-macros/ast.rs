@@ -89,7 +89,6 @@ pub enum Expr {
     Literal(Literal),
     Pattern(Group),
     Rule(Ident, Option<TokenStream>, Vec<RuleArg>),
-    Method(Ident, TokenStream),
     Custom(Group),
     Choice(Vec<SpannedExpr>),
     Optional(Box<SpannedExpr>),

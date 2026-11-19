@@ -172,7 +172,6 @@ impl<'a> LeftRecursionVisitor<'a> {
 
             Expr::Literal(_)
             | Expr::Pattern(_)
-            | Expr::Method(_, _)
             | Expr::Custom(_)
             | Expr::Fail(_)
             | Expr::Marker(_) => false,
@@ -291,7 +290,6 @@ impl<'a> LoopNullabilityVisitor<'a> {
 
             Expr::Literal(_)
             | Expr::Pattern(_)
-            | Expr::Method(_, _)
             | Expr::Custom(_)
             | Expr::Fail(_)
             | Expr::Marker(_) => false,
