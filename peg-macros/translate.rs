@@ -920,7 +920,6 @@ fn compile_expr(context: &Context, e: &SpannedExpr, result_used: bool) -> TokenS
             let injected_vars = &context.injected_vars;
             let mut pre_rules = Vec::new();
             let mut level_code = Vec::new();
-            let mut span_capture: Option<(TokenStream, TokenStream, TokenStream, &Group)> = None;
 
             for (prec, level) in levels.iter().enumerate() {
                 let prec = prec as i32;
@@ -943,32 +942,7 @@ fn compile_expr(context: &Context, e: &SpannedExpr, result_used: bool) -> TokenS
                     let action = &op.action.stream();
                     let action = quote_spanned!(op.action.span()=>(||{ #injected_vars #action })());
 
-                    let action = if let Some((lpos_name, val_name, rpos_name, wrap_action)) =
-                        &span_capture
-                    {
-                        let wrap_action_span = wrap_action.span().resolved_at(Span::mixed_site());
-                        quote_spanned!(wrap_action_span => (|#lpos_name, #val_name, #rpos_name|#wrap_action)(__lpos, #action, __pos))
-                    } else {
-                        action
-                    };
-
                     match (&left_arg.expr.expr, &right_arg.expr.expr) {
-                        (&Expr::Position, &Expr::Position) if op.elements.len() == 3 => {
-                            // wrapper rule to capture expression span
-                            match &op.elements[1].expr.expr {
-                                &Expr::Marker(..) => (),
-                                _ => {
-                                    return report_error(op_span, "span capture rule must be `l:position!() n:@ r:position!()".to_string());
-                                }
-                            }
-
-                            span_capture = Some((
-                                name_or_ignore(op.elements[0].name.as_ref()),
-                                name_or_ignore(op.elements[1].name.as_ref()),
-                                name_or_ignore(op.elements[2].name.as_ref()),
-                                &op.action,
-                            ));
-                        }
                         (&Expr::Marker(la), &Expr::Marker(ra)) if op.elements.len() >= 3 => {
                             //infix
                             let new_prec = match (la, ra) {
