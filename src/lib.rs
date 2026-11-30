@@ -237,7 +237,7 @@
 //! # peg::parser!{grammar doc() for &str {
 //! // Value parameter
 //! rule num_radix(radix: u32) -> u32
-//!   = n:$(['0'..='9']+) {? u32::from_str_radix(n, radix).or(Err("number")) }
+//!   = n:$(['0'..='9' | 'a'..='z' | 'A'..='Z']+) {? u32::from_str_radix(n, radix).or(Err("number")) }
 //!
 //! // Type parameter
 //! rule number<T: std::str::FromStr>() -> T
