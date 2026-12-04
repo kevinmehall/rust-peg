@@ -180,6 +180,7 @@ fn make_parse_state(grammar: &Grammar) -> TokenStream {
     let grammar_lifetime_params = ty_params_slice(&grammar.lifetime_params);
     let mut cache_fields_def: Vec<TokenStream> = Vec::new();
     let mut cache_fields: Vec<Ident> = Vec::new();
+    let mut has_left_rec = false;
     for rule in grammar.iter_rules() {
         if rule.cache.is_some() && rule.params.is_empty() && rule.ty_params.is_none() {
             let name = format_ident!("{}_cache", rule.name);
@@ -188,13 +189,25 @@ fn make_parse_state(grammar: &Grammar) -> TokenStream {
                 quote_spanned! { span =>  #name: ::std::collections::HashMap<usize, ::peg::RuleResult<#ret_ty>> },
             );
             cache_fields.push(name);
+            has_left_rec |= matches!(rule.cache, Some(Cache::Recursive));
         }
     }
+
+    let (left_rec_field_def, left_rec_field_init) = if has_left_rec {
+        // Stack of positions at which a `#[cache_left_rec]` rule is currently growing its seed
+        (
+            quote_spanned! { span => __left_rec_active_pos: ::std::vec::Vec<usize>, },
+            quote_spanned! { span => __left_rec_active_pos: ::std::vec::Vec::new(), },
+        )
+    } else {
+        (quote!(), quote!())
+    };
 
     quote_spanned! { span =>
         #[allow(unused_parens)]
         struct ParseState<#(#grammar_lifetime_params),*> {
             _phantom: ::core::marker::PhantomData<(#(&#grammar_lifetime_params ()),*)>,
+            #left_rec_field_def
             #(#cache_fields_def),*
         }
 
@@ -202,6 +215,7 @@ fn make_parse_state(grammar: &Grammar) -> TokenStream {
             fn new() -> ParseState<#(#grammar_lifetime_params,)*> {
                 ParseState {
                     _phantom: ::core::marker::PhantomData,
+                    #left_rec_field_init
                     #(#cache_fields: ::std::collections::HashMap::new()),*
                 }
             }
@@ -375,6 +389,7 @@ fn compile_rule(context: &Context, rule: &Rule) -> TokenStream {
                         }
 
                         __state.#cache_field.insert(__pos, ::peg::RuleResult::Failed);
+                        __state.__left_rec_active_pos.push(__pos);
                         let mut __last_result = ::peg::RuleResult::Failed;
                         loop {
                             let __current_result = { #wrapped_body };
@@ -389,6 +404,14 @@ fn compile_rule(context: &Context, rule: &Rule) -> TokenStream {
                                         },
                                     }
                             }
+                        }
+
+                        __state.__left_rec_active_pos.pop();
+                        // If another left-recursive rule is still growing its seed at this
+                        // position (mutual left recursion), this result may depend on that
+                        // unfinished seed, so it must be recomputed rather than cached.
+                        if __state.__left_rec_active_pos.last() == Some(&__pos) {
+                            __state.#cache_field.remove(&__pos);
                         }
 
                         return __last_result;
