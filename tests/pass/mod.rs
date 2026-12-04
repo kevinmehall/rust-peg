@@ -14,6 +14,7 @@ mod generic_fn_traits;
 mod grammar_with_args_and_cache;
 mod inject_span;
 mod keyval;
+mod left_recursion_mutual;
 mod lifetimes;
 mod memoization;
 mod no_eof;
